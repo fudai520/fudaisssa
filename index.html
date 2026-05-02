@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Delta注入器 · 第三方下载fudai</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0b0f1c 0%, #1a1f33 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 动态背景特效层 */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      background: radial-gradient(circle, rgba(100, 180, 255, 0.7) 0%, rgba(70, 130, 255, 0) 80%);
+      border-radius: 50%;
+      filter: blur(1px);
+      animation: floatParticle linear infinite;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    @keyframes floatParticle {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.8);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.6;
+      }
+      50% {
+        opacity: 0.3;
+        transform: translateY(-60px) translateX(30px) scale(1.2);
+      }
+      90% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(-120px) translateX(-20px) scale(0.5);
+        opacity: 0;
+      }
+    }
+
+    /* 光晕波浪底部效果 */
+    .wave-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 140px;
+      z-index: 0;
+      opacity: 0.25;
+      background: linear-gradient(0deg, #3b6eff 0%, rgba(59, 110, 255, 0) 100%);
+      filter: blur(35px);
+      animation: wavePulse 6s ease-in-out infinite;
+    }
+
+    @keyframes wavePulse {
+      0%, 100% {
+        opacity: 0.2;
+        transform: scaleY(1) translateY(10px);
+      }
+      50% {
+        opacity: 0.4;
+        transform: scaleY(1.4) translateY(-10px);
+      }
+    }
+
+    /* 主卡片 */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(20, 25, 45, 0.7);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border-radius: 3rem;
+      padding: 2.5rem 2rem 2.8rem;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 0 20px rgba(80, 140, 255, 0.2);
+      text-align: center;
+      color: #fff;
+      transition: transform 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 35px 55px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.15), inset 0 0 25px rgba(80, 160, 255, 0.3);
+    }
+
+    .logo-icon {
+      margin: 0 auto 1.2rem;
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(145deg, #1e2b5a, #0e1330);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(100, 180, 255, 0.25);
+    }
+
+    .logo-icon svg {
+      width: 40px;
+      height: 40px;
+      fill: none;
+      stroke: #9dc6ff;
+      stroke-width: 2;
+      filter: drop-shadow(0 0 8px #3f7eff);
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      background: linear-gradient(to right, #e0ecff, #b3d0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.35rem;
+      text-shadow: 0 4px 15px rgba(0, 120, 255, 0.5);
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #a0b9e6;
+      margin-bottom: 2.2rem;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      opacity: 0.85;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+      padding-bottom: 1.2rem;
+    }
+
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin: 1.8rem 0 1.5rem;
+    }
+
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      bo
+rder: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 3rem;
+      padding: 1rem 1.8rem;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #ffffff;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+      letter-spacing: 0.8px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(105deg, rgba(30, 40, 70, 0.7) 0%, rgba(20, 28, 52, 0.8) 100%);
+    }
+
+    .download-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .download-btn:hover::before {
+      left: 100%;
+    }
+
+    .download-btn:hover {
+      border-color: rgba(130, 180, 255, 0.8);
+      box-shadow: 0 10px 22px rgba(30, 100, 255, 0.5);
+      transform: scale(1.02);
+      background: rgba(35, 50, 85, 0.8);
+      color: #fff;
+    }
+
+    .download-btn.ios {
+      background: linear-gradient(105deg, #1c1f33 0%, #10131f 100%);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .download-btn.android {
+      background: linear-gradient(105deg, #1f332a 0%, #0f1a13 100%);
+      border-color: rgba(120, 220, 140, 0.35);
+    }
+
+    .btn-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+    }
+
+    .btn-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    .file-hint {
+      margin-top: 2rem;
+      font-size: 0.9rem;
+      color: #7b8bbf;
+      background: rgba(10, 15, 30, 0.55);
+      padding: 0.7rem 1.2rem;
+      border-radius: 2.5rem;
+      display: inline-block;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-weight: 400;
+    }
+
+    .file-hint span {
+      font-weight: 600;
+      color: #c6d9ff;
+      margin: 0 0.2rem;
+    }
+
+    /* 底部动态特效容器 - 额外装饰 */
+    .footer-glow {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: flex;
+      gap: 15px;
+      pointer-events: none;
+    }
+
+    .glow-dot {
+      width: 8px;
+      height: 8px;
+      background: #4d7cff;
+      border-radius: 50%;
+      box-shadow: 0 0 25px #3f6eff, 0 0 8px #a0c0ff;
+      animation: dotBounce 2.4s infinite ease-in-out;
+    }
+
+    .glow-dot:nth-child(2) {
+      animation-delay: 0.3s;
+      background: #5f9eff;
+    }
+    .glow-dot:nth-child(3) {
+      animation-delay: 0.6s;
+      background: #7bb0ff;
+    }
+
+    @keyframes dotBounce {
+      0%, 100% { transform: translateY(0); opacity: 0.5; }
+      50% { transform: translateY(-18px); opacity: 1; box-shadow: 0 0 30px #2f6eff; }
+    }
+
+    /* 响应式调整 */
+    @media (max-width: 450px) {
+      .card {
+        padding: 2rem 1.5rem 2.5rem;
+        border-radius: 2.5rem;
+      }
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 动态粒子背景 -->
+  <div class="bg-animation" id="particleContainer"></div>
+  <!-- 底部光晕波浪 -->
+  <div class="wave-bottom"></div>
+  <!-- 底部动态装饰点 -->
+  <div class="footer-glow">
+    <div class="glow-dot"></div>
+    <div class="glow-dot"></div>
+    <div class="glow-dot"></div>
+  </div>
+
+  <!-- 主下载卡片 -->
+  <main class="card">
+    <div class="logo-icon">
+      <!-- Delta 风格图标 -->
+      <svg viewBox="0 0 24 24" stroke="currentColor" fill="none">
+        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M2 17L12 22L22 17" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M2 12L12 17L22 12" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h1>Delta注入器</h1>
+    <div class="subtitle">第三方下载 · fudai</div>
+
+    <div class="button-group">
+      <!-- iOS 下载按钮：href 指向您自己的文件，可替换为实际链接 -->
+      <a href="Delta-2.718.1110.ipa" class="download-btn ios" download>
+        <span class="btn-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.71 19.5C17.88 20.74 17 21.95 15.66 21.97C14.32 21.99 13.89 21.18 12.37 21.18C10.84 21.18 10.37 21.95 9.1 21.99C7.79 22.03 6.8 20.68 5.96 19.44C4.25 16.97 2.94 12.46 4.7 9.39C5.57 7.87 7.13 6.91 8.82 6.88C10.1 6.86 11.32 7.75 12.11 7.75C12.89 7.75 14.37 6.68 15.92 6.84C16.57 6.87 18.39 7.1 19.56 8.82C19.47 8.88 17.39 10.1 17.41 12.63C17.44 15.65 20.06 16.66 20.09 16.67C20.06 16.74 19.67 18.11 18.71 19.5M13 3.5C13.73 2.67 14.94 2.04 15
+.94 2C16.07 3.17 15.6 4.35 14.9 5.19C14.21 6.04 13.07 6.7 11.95 6.61C11.8 5.46 12.36 4.26 13 3.5Z"/>
+          </svg>
+        </span>
+        iOS 下载
+      </a>
+
+      <!-- 安卓下载按钮：href 指向您的安卓文件，可替换 -->
+      <a href="Delta-2.718.1110-02.apk" class="download-btn android" download>
+        <span class="btn-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 18C6 18.55 6.45 19 7 19H8V22.5C8 22.78 8.22 23 8.5 23C8.78 23 9 22.78 9 22.5V19H15V22.5C15 22.78 15.22 23 15.5 23C15.78 23 16 22.78 16 22.5V19H17C17.55 19 18 18.55 18 18V8H6V18M17.5 3.5L16.16 2.16C15.97 1.97 15.97 1.66 16.16 1.47C16.35 1.28 16.66 1.28 16.85 1.47L18.37 3C19.57 3.56 20.5 4.68 20.86 6H3.14C3.5 4.68 4.43 3.56 5.63 3L7.15 1.47C7.34 1.28 7.65 1.28 7.84 1.47C8.03 1.66 8.03 1.97 7.84 2.16L6.5 3.5C7.24 3.93 7.85 4.57 8.27 5.34L12 8.44L15.73 5.34C16.15 4.57 16.76 3.93 17.5 3.5Z"/>
+          </svg>
+        </span>
+        安卓 下载
+      </a>
+    </div>
+
+    <!-- 文件提示：说明文件内容可自行设置，这里仅展示占位文字 -->
+    <div class="file-hint">
+      📦 点击下载 <span>Delta注入器</span> 安装包
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      // 动态生成粒子效果 (底部网页动态特效之一)
+      const container = document.getElementById('particleContainer');
+      if (!container) return;
+
+      // 粒子数量根据屏幕宽度适当调整，但保持视觉效果
+      const particleCount = Math.min(40, Math.floor(window.innerWidth / 15));
+      
+      function createParticle() {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        
+        // 随机大小
+        const size = Math.floor(Math.random() * 10 + 4); // 4px 到 14px
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        
+        // 随机水平位置 (百分比)
+        const leftPos = Math.random() * 100;
+        particle.style.left = `${leftPos}%`;
+        
+        // 起始垂直位置：靠近底部或随机散布
+        const startBottom = Math.random() * 30 + 5; // 5% 到 35% 从底部开始
+        particle.style.bottom = `${startBottom}%`;
+        
+        // 动画持续时间
+        const duration = Math.random() * 7 + 5; // 5s 到 12s
+        particle.style.animationDuration = `${duration}s`;
+        
+        // 随机延迟，使粒子不同步出现
+        const delay = Math.random() * 6;
+        particle.style.animationDelay = `${delay}s`;
+        
+        // 颜色微调
+        const blueIntensity = Math.floor(Math.random() * 100 + 155);
+        particle.style.background = `radial-gradient(circle, rgba(${blueIntensity - 20}, ${blueIntensity}, 255, 0.8) 0%, rgba(70, 130, 255, 0) 80%)`;
+        
+        container.appendChild(particle);
+        
+        // 动画结束后移除粒子并重新创建，保持动态循环
+        particle.addEventListener('animationend', () => {
+          if (particle && particle.parentNode === container) {
+            particle.remove();
+            // 创建新粒子替代，维持数量
+            createParticle();
+          }
+        });
+      }
+
+      // 初始化粒子
+      for (let i = 0; i < particleCount; i++) {
+        // 错开初始创建时间
+        setTimeout(() => {
+          createParticle();
+        }, i * 80);
+      }
+
+      // 定期补充粒子（保证始终有动态效果）
+      setInterval(() => {
+        const currentParticles = container.querySelectorAll('.particle').length;
+        if (currentParticles < particleCount + 8) {
+          createParticle();
+        }
+      }, 2500);
+
+      // 窗口大小变化时不做重置，保持简洁；粒子会自适应位置。
+    })();
+
+    // 提示用户：文件链接需要自行替换（控制台友好提示）
+    console.log('✨ Delta注入器下载页已启动。\n📌 请将按钮的 href 替换为你自己的 iOS/安卓 文件地址。\n当前占位链接: YOUR_IOS_FILE_LINK / YOUR_ANDROID_FILE_LINK');
+  </script>
+</body>
+</html>
